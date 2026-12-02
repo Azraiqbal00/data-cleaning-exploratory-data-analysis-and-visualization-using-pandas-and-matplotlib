@@ -1,0 +1,48 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv('students.csv')
+print("Raw Dataset:")
+print(df)
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+print("\nDuplicate Rows:", df.duplicated().sum())
+
+df = df.drop_duplicates()
+
+df['Attendance'] = df['Attendance'].fillna(df['Attendance'].mean()).round(2)
+df['Marks'] = df['Marks'].fillna(df['Marks'].mean()).round(2)
+
+print("\nCleaned Dataset:")
+print(df)
+
+print("\nStatistical Measures:")
+print("Mean Marks:", round(df['Marks'].mean(), 2))
+print("Median Marks:", round(df['Marks'].median(), 2))
+print("Standard Deviation:", round(df['Marks'].std(), 2))
+print("\nSummary Table:")
+print(df.describe())
+
+dept_avg = df.groupby('Department')['Marks'].mean().round(2)
+print("\nDepartment-wise Average Marks:")
+print(dept_avg)
+
+plt.figure(figsize=(10, 4))
+
+plt.subplot(1, 2, 1)
+plt.bar(df['Name'], df['Marks'], color='steelblue')
+plt.title('Student Marks')
+plt.xlabel('Student Name')
+plt.ylabel('Marks')
+plt.ylim(0, 100)
+
+plt.subplot(1, 2, 2)
+plt.scatter(df['Attendance'], df['Marks'], color='darkorange')
+plt.title('Attendance vs Marks')
+plt.xlabel('Attendance (%)')
+plt.ylabel('Marks')
+
+plt.tight_layout()
+plt.savefig('student_performance_charts.png')
+plt.show()
